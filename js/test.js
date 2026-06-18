@@ -5,7 +5,7 @@
      Test Engine — Scoring, Redirect, Transition, Handoff
      ============================================================ */
 
-  var MAX_SCORE = 12;   // max possible for one type (6 appearances × 2 pts)
+  var MAX_SCORE = 14;   // max possible (Q1 + 6 track appearances × 2 pts)
 
   var BARTLE = {
     killer:     ['score_slave', 'pressure_monster', 'chaos_gremlin'],
@@ -26,6 +26,7 @@
   var questions = [];
   var scores = {};
   var currentIdx = 0;
+  var questionOffset = 0;  // questions answered in previous banks (for progress)
   var locked = false;
   var forcedResult = null;  // override result when a hook option is selected
 
@@ -45,7 +46,13 @@
 
   function loadBank(id, carry) {
     bank = id;
-    var url = id === 'eggy' ? 'data/questions-eggy.json' : 'data/questions.json';
+    var url;
+    if (id === 'main') url = 'data/questions.json';
+    else if (id === 'eggy') url = 'data/questions-eggy.json';
+    else url = 'data/questions-' + id + '.json';  // track: arena, rpg, party
+
+    // Track switching: Q1 already answered in main bank
+    if (carry) questionOffset = 1;
 
     fetch(url)
       .then(function (r) { return r.json(); })
@@ -105,9 +112,11 @@
   }
 
   function updateProgress() {
-    var pct = ((currentIdx + 1) / questions.length * 100).toFixed(1);
+    var total = questionOffset + questions.length;
+    var current = questionOffset + currentIdx + 1;
+    var pct = (current / total * 100).toFixed(1);
     progressFill.style.width = pct + '%';
-    counter.textContent = (currentIdx + 1) + ' / ' + questions.length;
+    counter.textContent = current + ' / ' + total;
   }
 
   /* --- Interaction --- */
@@ -136,6 +145,15 @@
         // Check for override — hook option forces a specific result
         if (option && option.override) {
           forcedResult = option.override;
+        }
+
+        // Check track switch — Q1 style picker loads a topic-specific bank
+        if (option && option.track) {
+          var targetTrack = option.track;
+          setTimeout(function () {
+            loadBank(targetTrack, scores);
+          }, 200);
+          return;
         }
 
         // Check redirect — only once per test
