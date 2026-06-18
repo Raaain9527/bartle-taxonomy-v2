@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>12型症状速查表</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1200px;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f5f5f5;
+    padding: 40px;
+  }
+
+  .card {
+    width: 1120px;
+    background: #fff;
+    border: 4px solid #1a1a1a;
+    padding: 32px 36px 28px;
+    position: relative;
+  }
+
+  /* Corner accent */
+  .corner-tl {
+    position: absolute; top: -1px; left: 20px;
+    background: #fff; padding: 2px 12px;
+    font-size: 10px; color: #999; font-weight: 700;
+    letter-spacing: 0.08em;
+    transform: translateY(-50%);
+  }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: 30px; font-weight: 900; color: #1a1a1a;
+    letter-spacing: 0.04em;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .header .qr { width: 52px; height: 52px; border: 1px solid #e0e0e0; border-radius: 3px; display: block; }
+  .header .stamp {
+    font-size: 13px; color: #c0392b; border: 2px solid #c0392b;
+    padding: 4px 16px; font-weight: 700; letter-spacing: 0.1em;
+    transform: rotate(-3deg); opacity: 0.75;
+  }
+  .subhead {
+    font-size: 13px; color: #999;
+    margin-bottom: 20px; padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+    display: flex; gap: 28px;
+  }
+
+  /* Grid — 4 rows × 3 cols, grouped by Bartle quadrant */
+  .grid {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .quad-row {
+    display: flex; gap: 14px;
+  }
+
+  .quad-label {
+    width: 72px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
+    writing-mode: vertical-lr; text-orientation: mixed;
+    border-radius: 3px; padding: 8px 0;
+  }
+  .quad-killer  .quad-label { background: #ffe0e0; color: #c0392b; }
+  .quad-achiever .quad-label { background: #e0f0e0; color: #1e7e34; }
+  .quad-explorer .quad-label { background: #e0e8ff; color: #3730a3; }
+  .quad-socializer .quad-label { background: #fff3e0; color: #e67e22; }
+
+  .quad-cards { display: flex; gap: 14px; flex: 1; }
+
+  .type-card {
+    flex: 1; border: 1.5px solid #e8e8e8; border-radius: 6px;
+    padding: 14px 16px; display: flex; gap: 14px; align-items: center;
+    background: #fafafa;
+  }
+
+  .type-card .avatar {
+    width: 106px; height: 60px; flex-shrink: 0;
+    border-radius: 4px; overflow: hidden;
+    background: #eee;
+    position: relative;
+  }
+  .type-card .avatar img {
+    width: 100%; height: 100%; object-fit: cover;
+    object-position: center;
+  }
+
+  .type-card .info { flex: 1; min-width: 0; }
+  .type-card .info .row1 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .type-card .emoji { font-size: 20px; }
+  .type-card .name  { font-size: 17px; font-weight: 800; color: #1a1a1a; }
+  .type-card .rarity { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 2px; margin-left: 4px; }
+  .rarity-ssr { background: #fef3c7; color: #b45309; }
+  .rarity-sr  { background: #e0e7ff; color: #3730a3; }
+  .rarity-r   { background: #f3f4f6; color: #6b7280; }
+
+  .type-card .symp {
+    font-size: 12px; color: #777; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 20px; padding-top: 14px;
+    border-top: 1px solid #eee;
+    display: flex; justify-content: space-between;
+    align-items: flex-end; font-size: 11px; color: #bbb;
+  }
+  .footer .cta { color: #c0392b; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="corner-tl">临床参考 · 不作诊断依据</div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🧾 游戏人格 · 症状速查表</h1>
+    <div class="header-right">
+        <img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=https://raaain9527.github.io/bartle-taxonomy-v2/" alt="扫码测测" />
+        <span class="stamp">小黑诊断中心</span>
+    </div>
+  </div>
+  <div class="subhead">
+    <span>24 题 · 3 分钟 · 12 种诊断结果</span>
+    <span>不正经，但很准。不准也不退钱。</span>
+    <span>按巴图象限分组 · 对角互为克星</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid">
+
+    <!-- Row 1: Killer 杀手 -->
+    <div class="quad-row quad-killer">
+      <div class="quad-label">杀手·Killer</div>
+      <div class="quad-cards">
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/score_slave.png.jpeg" alt="分奴"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🏆</span><span class="name">分奴</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"版本答案，不学别怪我没说。" 胜利是氧气，失败是窒息。Rank 分就是血压计。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/pressure_monster.png.jpeg" alt="压力怪"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">❓</span><span class="name">压力怪</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"?" 一个问号让全队沉默三十秒。信号键磨秃了，键盘还是新的。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/chaos_gremlin.png.jpeg" alt="乐子人"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🎪</span><span class="name">乐子人</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"游戏嘛，开心最重要。" 输赢不重要——重要的是对手红温了没。你的开心比较重要。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Achiever 成就者 -->
+    <div class="quad-row quad-achiever">
+      <div class="quad-label">成就者·Achiever</div>
+      <div class="quad-cards">
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/cyber_donkey.png.jpeg" alt="赛博驴"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🐴</span><span class="name">赛博驴</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"等等我把日常清了再下线。" 2000 小时在线，实际快乐 20 小时。打卡上班型玩家。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/hamster.png.jpeg" alt="仓鼠"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🐹</span><span class="name">仓鼠</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"这瓶药我先留着。" 999 瓶药水，打最终 BOSS 一瓶没用。囤的是安全感，不是物资。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/platinum_hunter.png.jpeg" alt="白金人"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🏅</span><span class="name">白金人</span><span class="rarity rarity-ssr">SSR</span></div>
+            <div class="symp">"就差一个杯了，打完这个我保证换游戏。" 100% 完成度是唯一待办清单。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Explorer 探索者 -->
+    <div class="quad-row quad-explorer">
+      <div class="quad-label">探索者·Explorer</div>
+      <div class="quad-cards">
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/wanderer.png.jpeg" alt="该溜子"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🗺️</span><span class="name">该溜子</span><span class="rarity rarity-sr">SR</span></div>
+            <div class="symp">"你等一下，我看看那边有什么。" 200 小时后才发现这游戏有主线任务。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/archaeologist.png.jpeg" alt="考古学家"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">📜</span><span class="name">考古学家</span><span class="rarity rarity-ssr">SSR</span></div>
+            <div class="symp">"你知道吗，这个 NPC 是三百年前国王的私生子……" 世界观设定比开发者还熟。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/bug_conjurer.png.jpeg" alt="BUG启动器"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🐛</span><span class="name">BUG启动器</span><span class="rarity rarity-sr">SR</span></div>
+            <div class="symp">"等等，我觉得我可以卡进去……" 正常人打怪，他们在测试墙角碰撞体积。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: Socializer 社交者 -->
+    <div class="quad-row quad-socializer">
+      <div class="quad-label">社交者·Socializer</div>
+      <div class="quad-cards">
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/game_nanny.png.jpeg" alt="游戏奶妈"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🛡️</span><span class="name">游戏奶妈</span><span class="rarity rarity-sr">SR</span></div>
+            <div class="symp">"没事，你站着别动，我来。" 自己存档没动过，已经带飞三个萌新了。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/afk_immortal.png.jpeg" alt="挂机仙人"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">🧘</span><span class="name">挂机仙人</span><span class="rarity rarity-r">R</span></div>
+            <div class="symp">"等等我换身衣服再出发。" 在线 8 小时，战斗 5 分钟，剩下时间在主城站着。</div>
+          </div>
+        </div>
+        <div class="type-card">
+          <div class="avatar"><img src="../assets/images/whale.png.jpeg" alt="氪佬"></div>
+          <div class="info">
+            <div class="row1"><span class="emoji">💎</span><span class="name">氪佬</span><span class="rarity rarity-sr">SR</span></div>
+            <div class="symp">"先买了再说。" 氪金是核心玩法。新卡池？拉满。新皮肤？全买。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>xiaohei-dx.center/sbti</span>
+    <span class="cta">👉 扫码测测你是哪一型</span>
+    <span>Character IP: Ian Xiaohei @helloianneo</span>
+  </div>
+
+</div>
+
+</body>
+</html>
