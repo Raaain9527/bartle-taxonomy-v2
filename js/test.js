@@ -5,7 +5,7 @@
      Test Engine — Scoring, Redirect, Transition, Handoff
      ============================================================ */
 
-  var MAX_SCORE = 14;   // max possible (Q1 + 6 track appearances × 2 pts)
+  var typeMaxScores = {};  // per-type max possible score, computed on bank load
 
   var BARTLE = {
     killer:     ['score_slave', 'pressure_monster', 'chaos_gremlin'],
@@ -32,6 +32,7 @@
 
   /* --- DOM refs --- */
   var stage, progressFill, counter;
+  var observerImg, observerLabel;
   var carryScores = null;  // preserved scores across bank redirect
   var bankRedirected = false;  // only redirect once — stay in chosen bank
 
@@ -40,6 +41,24 @@
     stage = document.getElementById('questionStage');
     progressFill = document.querySelector('.test__progress-fill');
     counter = document.querySelector('.test__counter');
+    observerImg = document.getElementById('observerImg');
+    observerLabel = document.getElementById('observerLabel');
+
+    // Xiaohei easter egg — click the invigilator to access Eggy Party bank
+    if (observerImg) {
+      observerImg.style.cursor = 'pointer';
+      observerImg.addEventListener('click', function () {
+        if (bank === 'eggy') {
+          bankRedirected = false;
+          if (observerLabel) observerLabel.textContent = '— 监考中';
+          loadBank('main', null);
+          return;
+        }
+        bankRedirected = true;
+        if (observerLabel) observerLabel.textContent = '— 蛋仔彩蛋';
+        loadBank('eggy', null);
+      });
+    }
 
     loadBank('main', null);
   }
@@ -66,6 +85,20 @@
         }
         scores = {};
         data.meta.types.forEach(function (t) { scores[t.id] = 0; });
+        // Compute per-type max possible score
+        typeMaxScores = {};
+        data.meta.types.forEach(function (t) { typeMaxScores[t.id] = 0; });
+        questions.forEach(function (q) {
+          q.options.forEach(function (opt) {
+            if (opt.scores) {
+              for (var tid in opt.scores) {
+                if (typeMaxScores.hasOwnProperty(tid)) {
+                  typeMaxScores[tid] += opt.scores[tid];
+                }
+              }
+            }
+          });
+        });
         // Merge carried scores from the redirect option
         if (carry) {
           for (var k in carry) {
@@ -100,7 +133,7 @@
       html +=
         '<button class="opt" data-key="' + opt.key + '">' +
         '<span class="opt__key">' + opt.key + '</span>' +
-        '<span class="opt__text">' + escapeHTML(opt.text) + '</span>' +
+        '<span class="opt__text">' + formatOptText(opt.text) + '</span>' +
         '</button>';
     });
 
@@ -195,15 +228,22 @@
         if (scores[tid] > maxScore) maxScore = scores[tid];
       }
     } else {
-      // Find highest score
+      // Find winner by normalized score (% of type's own max possible)
+      // This corrects for unequal scoring ceilings across types
       maxScore = 0;
       var topTypes = [];
+      var maxNorm = 0;
 
       for (var typeId in scores) {
-        if (scores[typeId] > maxScore) {
-          maxScore = scores[typeId];
+        var raw = scores[typeId];
+        var ceiling = typeMaxScores[typeId] || 1;
+        var norm = raw / ceiling;
+
+        if (norm > maxNorm) {
+          maxNorm = norm;
+          maxScore = raw;
           topTypes = [typeId];
-        } else if (scores[typeId] === maxScore) {
+        } else if (norm === maxNorm) {
           topTypes.push(typeId);
         }
       }
@@ -230,7 +270,9 @@
     }
 
     // Severity
-    var severityPct = Math.round(maxScore / MAX_SCORE * 100);
+    var primaryType = resultType.split(',')[0];
+    var typeMax = typeMaxScores[primaryType] || maxScore;
+    var severityPct = Math.min(100, Math.round(maxScore / typeMax * 100));
     var severityLabel;
     if (severityPct >= 83) severityLabel = '重度';
     else if (severityPct >= 67) severityLabel = '中度';
@@ -261,6 +303,21 @@
     var div = document.createElement('div');
     div.appendChild(document.createTextNode(str));
     return div.innerHTML;
+  }
+
+  function formatOptText(text) {
+    // Support **key sentence** markup for semantic highlighting
+    if (text.indexOf('**') === -1) return escapeHTML(text);
+    var parts = text.split(/(\*\*.*?\*\*)/g);
+    var result = '';
+    parts.forEach(function (part) {
+      if (part.indexOf('**') === 0 && part.lastIndexOf('**') === part.length - 2) {
+        result += '<strong class="opt__key">' + escapeHTML(part.slice(2, -2)) + '</strong>';
+      } else if (part.length > 0) {
+        result += '<span class="opt__narr">' + escapeHTML(part) + '</span>';
+      }
+    });
+    return result;
   }
 
   /* --- Bootstrap --- */

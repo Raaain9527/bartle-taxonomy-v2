@@ -57,7 +57,12 @@
 
       loadCharacters().then(function (chars) {
         var typeIds = hashType.split(',');
-        if (typeIds.length === 2 && chars[typeIds[0]] && chars[typeIds[1]]) {
+        if (typeIds.length >= 3) {
+          var multi = collectMultiChars(typeIds, chars);
+          if (multi.length === typeIds.length) renderMulti(multi, activeP);
+          else if (chars[typeIds[0]]) renderSingle(chars[typeIds[0]], activeP);
+          else renderEmpty();
+        } else if (typeIds.length === 2 && chars[typeIds[0]] && chars[typeIds[1]]) {
           renderDual(chars[typeIds[0]], chars[typeIds[1]], activeP);
         } else if (chars[typeIds[0]]) {
           renderSingle(chars[typeIds[0]], activeP);
@@ -79,7 +84,12 @@
     var typeIds = payload.type.split(',');
 
     loadCharacters().then(function (chars) {
-      if (typeIds.length === 2 && chars[typeIds[0]] && chars[typeIds[1]]) {
+      if (typeIds.length >= 3) {
+        var multi = collectMultiChars(typeIds, chars);
+        if (multi.length === typeIds.length) renderMulti(multi, payload);
+        else if (chars[typeIds[0]]) renderSingle(chars[typeIds[0]], payload);
+        else renderEmpty();
+      } else if (typeIds.length === 2 && chars[typeIds[0]] && chars[typeIds[1]]) {
         renderDual(chars[typeIds[0]], chars[typeIds[1]], payload);
       } else if (chars[typeIds[0]]) {
         renderSingle(chars[typeIds[0]], payload);
@@ -125,6 +135,14 @@
       .catch(function () { return {}; });
   }
 
+  function collectMultiChars(typeIds, chars) {
+    var result = [];
+    for (var i = 0; i < typeIds.length; i++) {
+      if (chars[typeIds[i]]) result.push(chars[typeIds[i]]);
+    }
+    return result;
+  }
+
   /* --- Render: Single Type --- */
   function renderSingle(ch, p) {
     var sevTip = SEVERITY_LABELS[p.severityLabel] || '';
@@ -143,7 +161,7 @@
     // Type label
     html += '<div class="result__label-row">';
     html += '<span class="result__emoji">' + ch.emoji + '</span>';
-    html += '<h1 class="result__type">' + ch.label + '</h1>';
+    html += '<h1 class="result__type">' + escapeHTML(ch.label) + '</h1>';
     html += '</div>';
 
     // Rarity badge
@@ -157,36 +175,36 @@
       html += '<span class="result__severity-pct">' + p.severityPct + '% — ' + p.severityLabel + '度</span>';
       html += '</div>';
       html += '<div class="severity"><div class="severity__fill" style="width:' + p.severityPct + '%"></div></div>';
-      html += '<p class="result__severity-tip annotation">' + sevTip + '</p>';
+      html += '<p class="result__severity-tip annotation">' + escapeHTML(sevTip) + '</p>';
       html += '</div>';
     }
 
     // Xiaohei illustration
-    html += '<img class="result__illo" src="assets/images/' + ch.id + '.png.jpeg" alt="小黑 · ' + ch.label + '">';
+    html += '<img class="result__illo" src="assets/images/' + ch.id + '.png.jpeg" alt="小黑 · ' + escapeHTML(ch.label) + '">';
 
     // One-liner
-    html += '<p class="result__oneliner">' + ch.oneLiner + '</p>';
+    html += '<p class="result__oneliner">' + escapeHTML(ch.oneLiner) + '</p>';
 
     // Diagnosis text
     html += '<div class="result__diagnosis">';
     html += '<p class="result__diagnosis-label annotation">临床诊断</p>';
-    html += '<p class="body-text">' + ch.diagnosis + '</p>';
+    html += '<p class="body-text">' + escapeHTML(ch.diagnosis) + '</p>';
     html += '</div>';
 
     // Catchphrase
-    html += '<blockquote class="result__quote">"' + ch.catchphrase + '"</blockquote>';
+    html += '<blockquote class="result__quote">"' + escapeHTML(ch.catchphrase) + '"</blockquote>';
 
     // Games
     html += '<div class="result__games">';
     html += '<p class="annotation">代表游戏</p>';
-    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + ch.games.join(' / ') + '</p>';
+    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + ch.games.map(escapeHTML).join(' / ') + '</p>';
     html += '</div>';
 
     // Nemesis
     if (nemesis) {
       html += '<div class="result__nemesis">';
       html += '<p class="annotation">命里克星</p>';
-      html += '<p>' + nemesis.emoji + ' <strong>' + nemesis.label + '</strong></p>';
+      html += '<p>' + nemesis.emoji + ' <strong>' + escapeHTML(nemesis.label) + '</strong></p>';
       html += '<p class="text-dim" style="font-size: var(--text-xs);">' + nemReason + '</p>';
       html += '</div>';
     }
@@ -212,27 +230,57 @@
     html += '<div class="result__dual-cards">';
 
     html += '<div class="result__dual-card">';
-    html += '<img class="result__dual-illo" src="assets/images/' + chA.id + '.png.jpeg" alt="小黑 · ' + chA.label + '">';
+    html += '<img class="result__dual-illo" src="assets/images/' + chA.id + '.png.jpeg" alt="小黑 · ' + escapeHTML(chA.label) + '">';
     html += '<p class="result__dual-emoji">' + chA.emoji + '</p>';
-    html += '<h3 class="result__dual-type">' + chA.label + '</h3>';
-    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + chA.oneLiner + '</p>';
-    html += '<blockquote class="result__quote">"' + chA.catchphrase + '"</blockquote>';
+    html += '<h3 class="result__dual-type">' + escapeHTML(chA.label) + '</h3>';
+    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + escapeHTML(chA.oneLiner) + '</p>';
+    html += '<blockquote class="result__quote">"' + escapeHTML(chA.catchphrase) + '"</blockquote>';
     html += '</div>';
 
     html += '<div class="result__dual-vs">VS</div>';
 
     html += '<div class="result__dual-card">';
-    html += '<img class="result__dual-illo" src="assets/images/' + chB.id + '.png.jpeg" alt="小黑 · ' + chB.label + '">';
+    html += '<img class="result__dual-illo" src="assets/images/' + chB.id + '.png.jpeg" alt="小黑 · ' + escapeHTML(chB.label) + '">';
     html += '<p class="result__dual-emoji">' + chB.emoji + '</p>';
-    html += '<h3 class="result__dual-type">' + chB.label + '</h3>';
-    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + chB.oneLiner + '</p>';
-    html += '<blockquote class="result__quote">"' + chB.catchphrase + '"</blockquote>';
+    html += '<h3 class="result__dual-type">' + escapeHTML(chB.label) + '</h3>';
+    html += '<p class="text-dim" style="font-size: var(--text-sm);">' + escapeHTML(chB.oneLiner) + '</p>';
+    html += '<blockquote class="result__quote">"' + escapeHTML(chB.catchphrase) + '"</blockquote>';
     html += '</div>';
 
     html += '</div>';
 
     html += renderActions(p);
 
+    container.innerHTML = html;
+  }
+
+  /* --- Render: Multi Personality (3+ tie) --- */
+  function renderMulti(chars, p) {
+    var html = '';
+
+    html += '<div class="result__header">';
+    html += '<p class="annotation">— 小黑诊断中心 · 极端罕见病例 —</p>';
+    html += '</div>';
+
+    html += '<h2 class="result__dual-title">多重人格诊断</h2>';
+    html += '<p class="body-text text-center">患者同时符合 ' + chars.length + ' 种类型的临床表现，属于统计学上的极端离群值。建议各人格自行协商游戏时间分配。</p>';
+
+    html += '<div class="result__dual-cards">';
+    chars.forEach(function (ch, i) {
+      if (i > 0) {
+        html += '<div class="result__dual-vs">VS</div>';
+      }
+      html += '<div class="result__dual-card">';
+      html += '<img class="result__dual-illo" src="assets/images/' + ch.id + '.png.jpeg" alt="小黑 · ' + escapeHTML(ch.label) + '">';
+      html += '<p class="result__dual-emoji">' + ch.emoji + '</p>';
+      html += '<h3 class="result__dual-type">' + escapeHTML(ch.label) + '</h3>';
+      html += '<p class="text-dim" style="font-size: var(--text-sm);">' + escapeHTML(ch.oneLiner) + '</p>';
+      html += '<blockquote class="result__quote">"' + escapeHTML(ch.catchphrase) + '"</blockquote>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += renderActions(p);
     container.innerHTML = html;
   }
 
@@ -387,6 +435,12 @@
 
   function getNemesisLabel(id) { return _nemLabels[id] || id; }
   function getNemesisEmoji(id) { return _nemEmojis[id] || ''; }
+
+  function escapeHTML(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
 
   /* --- Bootstrap --- */
   if (document.readyState === 'loading') {

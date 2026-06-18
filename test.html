@@ -47,6 +47,11 @@
       width: 32px;
       height: 24px;
       opacity: 0.6;
+      transition: opacity var(--duration-normal) var(--ease-standard);
+    }
+
+    .test__observer-img:hover {
+      opacity: 0.9;
     }
 
     .test__observer-label {
@@ -147,6 +152,15 @@
       flex: 1;
     }
 
+    .opt__narr {
+      color: var(--color-text-dim);
+    }
+
+    .opt__key {
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
     /* --- Floating annotation --- */
     .test__aside {
       margin-top: var(--space-lg);
@@ -187,8 +201,8 @@
       <div class="test__header-row">
         <span class="test__counter">1 / 24</span>
         <div class="test__observer">
-          <span class="test__observer-label">— 监考中</span>
-          <img class="test__observer-img" src="assets/images/xiaohei_ip_ref.png.jpeg" alt="小黑监考">
+          <span class="test__observer-label" id="observerLabel">— 监考中</span>
+          <img class="test__observer-img" id="observerImg" src="assets/images/xiaohei_ip_ref.png.jpeg" alt="小黑监考" title="嘘——">
         </div>
       </div>
 
